@@ -11,18 +11,16 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Seeder akun sistem awal (wajib untuk autentikasi)
         $this->call([
             UserSeeder::class,
-            TerritorySeeder::class,
-            FamilySeeder::class,
-            CitizenSeeder::class,
-            EducationProfileSeeder::class,
-            EmploymentProfileSeeder::class,
-            HealthProfileSeeder::class,
-            HousingProfileSeeder::class,
-            MsmeSeeder::class,
-            InfrastructureSeeder::class,
-            ChildGrowthLogSeeder::class,
         ]);
+
+        // Seeder data simulasi/testing (hanya aktif pada lingkungan local)
+        if (app()->environment('local')) {
+            $this->call([
+                RealVillageDataSeeder::class,
+            ]);
+        }
     }
 }
