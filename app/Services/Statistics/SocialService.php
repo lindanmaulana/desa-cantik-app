@@ -103,12 +103,14 @@ class SocialService
         -- 💡 PENGAMAN 2: Menghitung yang berstatus 'currently_in_school'
         SUM(CASE WHEN education_profiles.school_participation = 'currently_in_school' THEN 1 ELSE 0 END) as currently,
 
-        -- 💡 PENGAMAN 3: Gabungkan status 'no_longer_in_school', data NULL, atau string kosong agar tidak ada warga yang hilang dari hitungan
+        -- Status tidak bersekolah lagi harus menggunakan nilai enum yang benar.
         SUM(CASE
-            WHEN education_profiles.school_participation = 'no_longer_in_school' THEN 1
-            WHEN education_profiles.school_participation IS NULL THEN 1
+            WHEN education_profiles.school_participation = 'not_attending_anymore' THEN 1
             ELSE 0
-        END) as no_longer
+        END) as no_longer,
+
+        -- Data kosong/tanpa profil tidak boleh dianggap sebagai status sekolah tertentu.
+        SUM(CASE WHEN education_profiles.school_participation IS NULL THEN 1 ELSE 0 END) as unclassified
     ")
             ->groupBy('territories.rw', 'territories.rt')
             ->orderBy('territories.rw')->orderBy('territories.rt')->get();
@@ -119,6 +121,7 @@ class SocialService
                 (int) $rawQuery->sum('not_yet'),
                 (int) $rawQuery->sum('currently'),
                 (int) $rawQuery->sum('no_longer'),
+                (int) $rawQuery->sum('unclassified'),
             ],
             'by_territory' => $rawQuery->map(fn($row) => [
                 'label' => ($row->rw === 'Tanpa RW') ? 'Tanpa Wilayah KK' : "RW {$row->rw} / RT {$row->rt}",
@@ -127,6 +130,7 @@ class SocialService
                     (int) ($row->not_yet ?? 0),
                     (int) ($row->currently ?? 0),
                     (int) ($row->no_longer ?? 0),
+                    (int) ($row->unclassified ?? 0),
                 ]
             ])->all()
         ];
@@ -145,15 +149,11 @@ class SocialService
             COALESCE(territories.rw, 'Tanpa RW') as rw,
             COALESCE(territories.rt, 'Tanpa RT') as rt,
 
-            -- 1. Tidak / Belum Sekolah (none atau data NULL jika belum di-profile)
-            SUM(CASE
-                WHEN education_profiles.education_level = 'none' THEN 1
-                WHEN education_profiles.education_level IS NULL THEN 1
-                ELSE 0
-            END) as none,
+            -- Data none berbeda dari data yang belum tersedia.
+            SUM(CASE WHEN education_profiles.education_level = 'none' THEN 1 ELSE 0 END) as none,
 
             -- 2. SD / Sederajat
-            SUM(CASE WHEN education_profiles.education_level = 'elementary_school' THEN 1 ELSE 0 END) as elementary,
+            SUM(CASE WHEN education_profiles.education_level = 'elementory_school' THEN 1 ELSE 0 END) as elementary,
 
             -- 3. SMP / Sederajat
             SUM(CASE WHEN education_profiles.education_level = 'middle_school' THEN 1 ELSE 0 END) as middle,
@@ -167,8 +167,10 @@ class SocialService
             -- 6. Sarjana (Bachelor Degree)
             SUM(CASE WHEN education_profiles.education_level = 'bachelor_degree' THEN 1 ELSE 0 END) as bachelor,
 
-            -- 7 & 8. Pascasarjana (Postgraduate / Magister & Doktor jika disatukan oleh Enum)
-            SUM(CASE WHEN education_profiles.education_level = 'postgraduate' THEN 1 ELSE 0 END) as postgraduate
+            -- Jenjang pascasarjana disimpan sebagai satu kategori S2/S3 pada enum.
+            SUM(CASE WHEN education_profiles.education_level = 'postgraduate' THEN 1 ELSE 0 END) as postgraduate,
+
+            SUM(CASE WHEN education_profiles.education_level IS NULL THEN 1 ELSE 0 END) as unclassified
         ")
             ->groupBy('territories.rw', 'territories.rt')
             ->orderBy('territories.rw')->orderBy('territories.rt')->get();
@@ -184,6 +186,7 @@ class SocialService
                 (int) $rawQuery->sum('associate'),
                 (int) $rawQuery->sum('bachelor'),
                 (int) $rawQuery->sum('postgraduate'),
+                (int) $rawQuery->sum('unclassified'),
             ],
             'by_territory' => $rawQuery->map(fn($row) => [
                 'label' => ($row->rw === 'Tanpa RW') ? 'Tanpa Wilayah KK' : "RW {$row->rw} / RT {$row->rt}",
@@ -196,6 +199,7 @@ class SocialService
                     (int) ($row->associate ?? 0),
                     (int) ($row->bachelor ?? 0),
                     (int) ($row->postgraduate ?? 0),
+                    (int) ($row->unclassified ?? 0),
                 ]
             ])->all()
         ];

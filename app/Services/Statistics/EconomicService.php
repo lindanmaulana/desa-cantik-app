@@ -4,7 +4,6 @@ namespace App\Services\Statistics;
 
 use App\Enums\EconomicType;
 use App\Models\Citizen;
-use App\Models\Family;
 
 class EconomicService
 {
@@ -51,13 +50,17 @@ class EconomicService
       "COALESCE(territories.rw, 'Tanpa RW') as rw",
       "COALESCE(territories.rt, 'Tanpa RT') as rt"
     ];
+    $bindings = [];
+    $categoryKeys = array_keys($categories);
 
-    foreach ($categories as $key => $value) {
-      $selectStatements[] = "SUM(CASE WHEN citizens.gender = 'male' AND {$tableAlias}.{$column} = '{$key}' THEN 1 ELSE 0 END) as `male_{$key}`";
-      $selectStatements[] = "SUM(CASE WHEN citizens.gender = 'female' AND {$tableAlias}.{$column} = '{$key}' THEN 1 ELSE 0 END) as `female_{$key}`";
+    foreach ($categoryKeys as $index => $key) {
+      $selectStatements[] = "SUM(CASE WHEN citizens.gender = 'male' AND {$tableAlias}.{$column} = ? THEN 1 ELSE 0 END) as `male_category_{$index}`";
+      $selectStatements[] = "SUM(CASE WHEN citizens.gender = 'female' AND {$tableAlias}.{$column} = ? THEN 1 ELSE 0 END) as `female_category_{$index}`";
+      $bindings[] = $key;
+      $bindings[] = $key;
     }
 
-    $rawQuery = $query->selectRaw(implode(", ", $selectStatements))
+    $rawQuery = $query->selectRaw(implode(", ", $selectStatements), $bindings)
       ->groupBy('territories.rw', 'territories.rt')
       ->orderBy('territories.rw')
       ->orderBy('territories.rt')
@@ -65,21 +68,21 @@ class EconomicService
 
     $maleVillage = [];
     $femaleVillage = [];
-    foreach ($categories as $key => $value) {
-      $maleVillage[] = (int) $rawQuery->sum("male_{$key}");
-      $femaleVillage[] = (int) $rawQuery->sum("female_{$key}");
+    foreach ($categoryKeys as $index => $key) {
+      $maleVillage[] = (int) $rawQuery->sum("male_category_{$index}");
+      $femaleVillage[] = (int) $rawQuery->sum("female_category_{$index}");
     }
 
     return [
       'male' => $maleVillage,
       'female' => $femaleVillage,
-      'by_territory' => $rawQuery->map(function ($row) use ($categories) {
+      'by_territory' => $rawQuery->map(function ($row) use ($categoryKeys) {
         $maleTerritory = [];
         $femaleTerritory = [];
 
-        foreach ($categories as $key => $value) {
-          $maleTerritory[] = (int) ($row->{"male_{$key}"} ?? 0);
-          $femaleTerritory[] = (int) ($row->{"female_{$key}"} ?? 0);
+        foreach ($categoryKeys as $index => $key) {
+          $maleTerritory[] = (int) ($row->{"male_category_{$index}"} ?? 0);
+          $femaleTerritory[] = (int) ($row->{"female_category_{$index}"} ?? 0);
         }
 
         return [
@@ -96,9 +99,13 @@ class EconomicService
   {
     $topOccupations = Citizen::query()
       ->leftJoin('employment_profiles', 'citizens.id', '=', 'employment_profiles.citizen_id')
+      ->leftJoin('families', 'citizens.family_id', '=', 'families.id')
+      ->leftJoin('territories', 'families.territory_id', '=', 'territories.id')
       ->whereNull('citizens.deleted_at')
       ->whereNotNull('employment_profiles.occupation')
       ->where('employment_profiles.occupation', '!=', '')
+      ->when($rw, fn($q) => $q->where('territories.rw', $rw))
+      ->when($rt, fn($q) => $q->where('territories.rt', $rt))
       ->groupBy('employment_profiles.occupation')
       ->orderByRaw('COUNT(*) DESC')
       ->limit(5)

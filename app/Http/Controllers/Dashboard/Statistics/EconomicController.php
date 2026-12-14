@@ -26,17 +26,17 @@ class EconomicController extends Controller
     $currentType = EconomicType::tryFrom($validated['type'] ?? EconomicType::OCCUPATION->value) ?? EconomicType::OCCUPATION;
 
     $data = match ($currentType) {
-      EconomicType::OCCUPATION           => $this->economicService->getOccupation($rwFilter),
-      EconomicType::JOB_SECTOR          => $this->economicService->getJobSector($rwFilter),
-      EconomicType::EMPLOYMENT_STATUS    => $this->economicService->getEmploymentStatus($rwFilter),
-      EconomicType::HOUSE_OWNERSHIP      => $this->economicService->getHouseOwnership($rwFilter),
-      EconomicType::FLOOR_MATERIAL       => $this->economicService->getFloorMaterial($rwFilter),
-      EconomicType::WALL_MATERIAL        => $this->economicService->getWallMaterial($rwFilter),
-      EconomicType::ROOF_MATERIAL        => $this->economicService->getRoofMaterial($rwFilter),
-      EconomicType::COOKING_FUEL         => $this->economicService->getCookingFuel($rwFilter),
-      EconomicType::ELECTRICITY_SOURCE => $this->economicService->getElectricitySource($rwFilter),
-      EconomicType::ELECTRICITY_CAPACITY => $this->economicService->getElectricityCapacity($rwFilter),
-      EconomicType::ECONOMIC_STATUS      => $this->economicService->getEconomicStatus($rwFilter),
+      EconomicType::OCCUPATION           => $this->economicService->getOccupation($rwFilter, $rtFilter),
+      EconomicType::JOB_SECTOR          => $this->economicService->getJobSector($rwFilter, $rtFilter),
+      EconomicType::EMPLOYMENT_STATUS    => $this->economicService->getEmploymentStatus($rwFilter, $rtFilter),
+      EconomicType::HOUSE_OWNERSHIP      => $this->economicService->getHouseOwnership($rwFilter, $rtFilter),
+      EconomicType::FLOOR_MATERIAL       => $this->economicService->getFloorMaterial($rwFilter, $rtFilter),
+      EconomicType::WALL_MATERIAL        => $this->economicService->getWallMaterial($rwFilter, $rtFilter),
+      EconomicType::ROOF_MATERIAL        => $this->economicService->getRoofMaterial($rwFilter, $rtFilter),
+      EconomicType::COOKING_FUEL         => $this->economicService->getCookingFuel($rwFilter, $rtFilter),
+      EconomicType::ELECTRICITY_SOURCE => $this->economicService->getElectricitySource($rwFilter, $rtFilter),
+      EconomicType::ELECTRICITY_CAPACITY => $this->economicService->getElectricityCapacity($rwFilter, $rtFilter),
+      EconomicType::ECONOMIC_STATUS      => $this->economicService->getEconomicStatus($rwFilter, $rtFilter),
     };
 
     $formatted = $this->formatEconomicData($currentType, $data);

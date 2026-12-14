@@ -17,6 +17,10 @@ class StatisticsExport implements Export, FromArray, ShouldAutoSize, WithHeading
 
     public function array(): array
     {
+        if (isset($this->report['notice'])) {
+            return [[$this->report['notice']]];
+        }
+
         $rows = [];
 
         foreach ($this->report['rows'] as $row) {
@@ -39,7 +43,9 @@ class StatisticsExport implements Export, FromArray, ShouldAutoSize, WithHeading
             }
         }
 
-        $rows[] = ['', '', '', $this->report['total'], ''];
+        if ($this->report['total'] !== null) {
+            $rows[] = ['', '', '', $this->report['total'], ''];
+        }
 
         return $rows;
     }
