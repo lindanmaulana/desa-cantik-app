@@ -117,6 +117,16 @@ class StatisticsExportService
             HealthType::DISABILITY => $this->healthService->getDisability($rw, $rt),
         };
 
+        if (!($data['available'] ?? true)) {
+            return [
+                'module' => 'Kesehatan',
+                'title' => $type->title(),
+                'rows' => [],
+                'total' => null,
+                'notice' => $data['message'] ?? 'Data untuk statistik ini belum tersedia.',
+            ];
+        }
+
         return $this->datasetRows('Kesehatan', $type->title(), $data['labels'] ?? $type->labels(), $data['datasets'] ?? []);
     }
 
@@ -124,17 +134,17 @@ class StatisticsExportService
     {
         $type = EconomicType::tryFrom($type ?? EconomicType::OCCUPATION->value) ?? EconomicType::OCCUPATION;
         $data = match ($type) {
-            EconomicType::OCCUPATION => $this->economicService->getOccupation($rw),
-            EconomicType::JOB_SECTOR => $this->economicService->getJobSector($rw),
-            EconomicType::EMPLOYMENT_STATUS => $this->economicService->getEmploymentStatus($rw),
-            EconomicType::HOUSE_OWNERSHIP => $this->economicService->getHouseOwnership($rw),
-            EconomicType::FLOOR_MATERIAL => $this->economicService->getFloorMaterial($rw),
-            EconomicType::WALL_MATERIAL => $this->economicService->getWallMaterial($rw),
-            EconomicType::ROOF_MATERIAL => $this->economicService->getRoofMaterial($rw),
-            EconomicType::COOKING_FUEL => $this->economicService->getCookingFuel($rw),
-            EconomicType::ELECTRICITY_SOURCE => $this->economicService->getElectricitySource($rw),
-            EconomicType::ELECTRICITY_CAPACITY => $this->economicService->getElectricityCapacity($rw),
-            EconomicType::ECONOMIC_STATUS => $this->economicService->getEconomicStatus($rw),
+            EconomicType::OCCUPATION => $this->economicService->getOccupation($rw, $rt),
+            EconomicType::JOB_SECTOR => $this->economicService->getJobSector($rw, $rt),
+            EconomicType::EMPLOYMENT_STATUS => $this->economicService->getEmploymentStatus($rw, $rt),
+            EconomicType::HOUSE_OWNERSHIP => $this->economicService->getHouseOwnership($rw, $rt),
+            EconomicType::FLOOR_MATERIAL => $this->economicService->getFloorMaterial($rw, $rt),
+            EconomicType::WALL_MATERIAL => $this->economicService->getWallMaterial($rw, $rt),
+            EconomicType::ROOF_MATERIAL => $this->economicService->getRoofMaterial($rw, $rt),
+            EconomicType::COOKING_FUEL => $this->economicService->getCookingFuel($rw, $rt),
+            EconomicType::ELECTRICITY_SOURCE => $this->economicService->getElectricitySource($rw, $rt),
+            EconomicType::ELECTRICITY_CAPACITY => $this->economicService->getElectricityCapacity($rw, $rt),
+            EconomicType::ECONOMIC_STATUS => $this->economicService->getEconomicStatus($rw, $rt),
         };
 
         $labels = $type === EconomicType::OCCUPATION

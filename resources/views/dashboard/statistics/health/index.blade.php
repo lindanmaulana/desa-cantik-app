@@ -11,9 +11,15 @@
             @include('dashboard.statistics.health.partials._stats-card')
             @include('dashboard.statistics.partials._export-actions', ['module' => 'health'])
             @include('dashboard.statistics.health.partials._filter-aggregate')
-            @include('dashboard.statistics.health.partials._chart')
-            @include('dashboard.statistics.health.partials._table-aggregate-village')
-            @include('dashboard.statistics.health.partials._table-aggregate-territory')
+            @if ($currentType === $healthType::NUTRITIONAL_STATUS)
+                <div class="p-6 text-sm text-amber-900 border border-amber-200 rounded-2xl bg-amber-50" role="status">
+                    {{ $data['message'] }}
+                </div>
+            @else
+                @include('dashboard.statistics.health.partials._chart')
+                @include('dashboard.statistics.health.partials._table-aggregate-village')
+                @include('dashboard.statistics.health.partials._table-aggregate-territory')
+            @endif
         </div>
     </div>
 

@@ -34,6 +34,9 @@
     @foreach ($reports as $index => $report)
         @if ($index > 0)<div class="page-break"></div>@endif
         <h2>{{ $report['module'] }} - {{ $report['title'] }}</h2>
+        @if (!empty($report['notice']))
+            <p>{{ $report['notice'] }}</p>
+        @else
         <table>
             <thead>
                 <tr>
@@ -63,6 +66,7 @@
                 </tr>
             </tbody>
         </table>
+        @endif
     @endforeach
 
     <div class="footer">Laporan ini dibuat otomatis oleh sistem Desa Cantik berdasarkan data agregat.</div>

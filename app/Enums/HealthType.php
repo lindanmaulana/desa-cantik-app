@@ -87,7 +87,7 @@ enum HealthType: string
     {
         return match ($this) {
             self::STUNTING_STATUS    => 'Status Stunting Balita',
-            self::NUTRITIONAL_STATUS  => 'Status Gizi Balita (PPM)',
+            self::NUTRITIONAL_STATUS  => 'Status Gizi Balita (Belum Tersedia)',
             self::PREGNANCY          => 'Kehamilan Warga',
             self::FAMILY_PLANNING     => 'Keluarga Berencana (KB)',
             self::BPJS_STATUS         => 'Jaminan Kesehatan (BPJS)',

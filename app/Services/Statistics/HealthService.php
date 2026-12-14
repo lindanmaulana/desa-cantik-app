@@ -88,52 +88,16 @@ class HealthService
     }
 
     /**
-     * 2. STATUS GIZI BALITA
-     * Catatan: Skema database tidak menyediakan kolom nutritional_status secara eksplisit.
-     * Logika ini disesuaikan untuk mengembalikan nilai kosong atau mengacu pada pemetaan dasar normal balita non-stunting.
+     * Nutritional status is unavailable until the data and classification method are defined.
      */
     public function getNutritionalStatus(?string $rw = null, ?string $rt = null)
     {
-        $query = Citizen::query()
-            ->leftJoinSub($this->getLatestChildGrowthLogQuery(), 'latest_logs', function ($join) {
-                $join->on('citizens.id', '=', 'latest_logs.citizen_id');
-            })
-            ->leftJoin("families", "citizens.family_id", "=", "families.id")
-            ->leftJoin("territories", "families.territory_id", "=", "territories.id")
-            ->when($rw, fn($q) => $q->where('territories.rw', $rw))
-            ->when($rt, fn($q) => $q->where('territories.rt', $rt));
-
-        $rawQuery = $query->selectRaw("
-            COALESCE(territories.rw, 'Tanpa RW') as rw,
-            COALESCE(territories.rt, 'Tanpa RT') as rt,
-            0 as severely_wasted,
-            0 as wasted,
-            SUM(CASE WHEN latest_logs.stunting_status IS NOT NULL THEN 1 ELSE 0 END) as normal,
-            0 as overweight
-        ")
-            ->whereRaw("TIMESTAMPDIFF(MONTH, citizens.birth_date, NOW()) <= 60")
-            ->whereNull('citizens.deleted_at')
-            ->groupBy('territories.rw', 'territories.rt')
-            ->orderBy('territories.rw')->orderBy('territories.rt')->get();
-
         return [
-            'labels' => HealthType::NUTRITIONAL_STATUS->labels(),
-            'datasets' => [
-                (int) $rawQuery->sum('severely_wasted'),
-                (int) $rawQuery->sum('wasted'),
-                (int) $rawQuery->sum('normal'),
-                (int) $rawQuery->sum('overweight'),
-            ],
-            'by_territory' => $rawQuery->map(fn($row) => [
-                'label' => ($row->rw === 'Tanpa RW') ? 'Tanpa Wilayah KK' : "RW {$row->rw} / RT {$row->rt}",
-                'territory' => ['rw' => $row->rw, 'rt' => $row->rt],
-                'datasets' => [
-                    (int) ($row->severely_wasted ?? 0),
-                    (int) ($row->wasted ?? 0),
-                    (int) ($row->normal ?? 0),
-                    (int) ($row->overweight ?? 0),
-                ]
-            ])->all()
+            'available' => false,
+            'message' => 'Status gizi belum dapat dihitung karena data dan aturan klasifikasinya belum tersedia di sistem.',
+            'labels' => [],
+            'datasets' => [],
+            'by_territory' => [],
         ];
     }
 

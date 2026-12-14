@@ -45,17 +45,18 @@ enum SocialType: string
             self::SCHOOL_PARTICIPATION => [
                 'Belum / Tidak Sekolah',
                 'Sedang Sekolah',
-                'Tidak Sekolah Lagi'
+                'Tidak Sekolah Lagi',
+                'Data Belum Tersedia',
             ],
             self::EDUCATION_LEVEL => [
-                'Tidak/Belum Sekolah',
+                'Tidak Sekolah',
                 'SD / Sederajat',
                 'SMP / Sederajat',
                 'SMA / Sederajat',
                 'Diploma (D1/D2/D3)',
                 'Sarjana (S1/D4)',
-                'Magister (S2)',
-                'Doktor (S3)'
+                'Pascasarjana (S2/S3)',
+                'Data Belum Tersedia',
             ],
             self::HIGHEST_DIPLOMA => [
                 'Tanpa Ijazah',

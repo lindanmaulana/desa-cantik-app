@@ -33,7 +33,7 @@
                         case economicType.economicStatus:
                             options = {
                                 series: [{
-                                    name: "Total KK / Warga",
+                                    name: "Jumlah Penduduk",
                                     data: this.chartData || [],
                                 }],
                                 colors: window.AppColors?.economicPalette || window.AppColors?.chartPalette || ['#059669'],
