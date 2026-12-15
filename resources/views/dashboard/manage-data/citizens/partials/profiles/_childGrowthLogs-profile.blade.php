@@ -14,15 +14,28 @@
 
             <div class="flex items-center justify-between p-4 border rounded-lg bg-emerald-50 border-emerald-200">
                 <div class="space-y-1">
-                    <h3 class="text-xs font-semibold text-emerald-600">DIAGNOSA TERAKHIR (KEMENKES)</h3>
-                    <p class="text-xs text-slate-400">Berdasarkan data tinggi badan menurut umur</p>
+                    <h3 class="text-xs font-semibold text-emerald-600">ESTIMASI HAZ TERBARU (REFERENSI WHO)</h3>
+                    <p class="text-xs text-slate-500">Hasil perhitungan terpisah dari status stunting manual; bukan diagnosis klinis.</p>
                 </div>
-                <div
-                    class="flex items-center gap-2 px-2 py-px text-xs font-semibold border rounded-full text-amber-600 bg-amber-50 border-amber-200 animate-pulse">
-                    <span
-                        class="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 shadow-sm"></span>
-                    <span>Pendek (Stunted)</span>
-                </div>
+                @if ($latestGrowthAssessment && $latestGrowthAssessment['status'] === 'valid')
+                    <div class="flex flex-col items-end gap-1">
+                        <span class="px-3 py-1 text-xs font-bold border rounded-full text-emerald-800 bg-white border-emerald-200">
+                            {{ $latestGrowthAssessment['label'] }}
+                        </span>
+                        <span class="text-xs text-slate-600">HAZ {{ number_format($latestGrowthAssessment['z_score'], 2, ',', '.') }}</span>
+                    </div>
+                @elseif ($latestGrowthAssessment)
+                    <div class="flex flex-col items-end gap-1 text-right">
+                        <span class="px-3 py-1 text-xs font-bold border rounded-full text-amber-800 bg-amber-50 border-amber-200">
+                            {{ $latestGrowthAssessment['label'] }}
+                        </span>
+                        <span class="text-xs text-slate-600">{{ $latestGrowthAssessment['reason'] }}</span>
+                    </div>
+                @else
+                    <span class="px-3 py-1 text-xs font-semibold text-slate-600 border rounded-full bg-white border-slate-200">
+                        Belum ada hasil pengukuran
+                    </span>
+                @endif
             </div>
 
             <div class="w-full overflow-hidden bg-white border border-gray-100 shadow-sm rounded-2xl">
@@ -50,7 +63,10 @@
                                     Vit A</th>
                                 <th scope="col"
                                     class="px-4 py-3 font-bold tracking-wider text-left text-gray-500 uppercase truncate">
-                                    Hasil WHO</th>
+                                    Status manual</th>
+                                <th scope="col"
+                                    class="px-4 py-3 font-bold tracking-wider text-left text-gray-500 uppercase truncate">
+                                    HAZ perkiraan</th>
                                 <th scope="col"
                                     class="px-4 py-3 font-bold tracking-wider text-left text-gray-500 uppercase truncate">
                                     Catatan</th>
@@ -86,7 +102,7 @@
                                         <td class="px-4 py-3.5 whitespace-nowrap text-gray-600 font-medium">
                                             <span
                                                 class="inline-flex items-center gap-1.5 uppercase font-bold text-[11px] tracking-wide text-indigo-900/80">
-                                                🛌 TELENTANG
+                                                {{ $item->measurement_method?->label() ?? 'Tidak diketahui' }}
                                             </span>
                                         </td>
 
@@ -109,26 +125,43 @@
                                         </td>
 
                                         <td class="px-4 py-3.5 whitespace-nowrap">
-                                            @if ($item->stunting_status == $stuntingStatus::SEVERELY_STUNTED)
+                                            @if ($item->stunting_status?->value === $stuntingStatus::SEVERELY_STUNTED->value)
                                                 <span
                                                     class="inline-flex items-center gap-1.5 rounded-full bg-red-50/60 px-3 py-1.5 text-xs font-bold text-red-800 border border-red-100/70">
                                                     <span
                                                         class="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-red-300 to-red-500 shadow-sm"></span>
                                                     {{ $item->stunting_status->label() }}
                                                 </span>
-                                            @elseif($item->stunting_status == $stuntingStatus::STUNTED)
+                                            @elseif($item->stunting_status?->value === $stuntingStatus::STUNTED->value)
                                                 <span
                                                     class="inline-flex items-center gap-1.5 rounded-full bg-amber-50/60 px-3 py-1.5 text-xs font-bold text-amber-800 border border-amber-100/70">
                                                     <span
                                                         class="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 shadow-sm"></span>
                                                     {{ $item->stunting_status->label() }}
                                                 </span>
-                                            @else
+                                            @elseif($item->stunting_status?->value === $stuntingStatus::NORMAL->value)
                                                 <span
                                                     class="inline-flex items-center gap-1.5 rounded-full bg-green-50/60 px-3 py-1.5 text-xs font-bold text-green-800 border border-green-100/70">
                                                     <span
                                                         class="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-green-300 to-green-500 shadow-sm"></span>
                                                     {{ $item->stunting_status->label() }}
+                                                </span>
+                                            @else
+                                                <span class="text-xs text-gray-500">Belum diisi</span>
+                                            @endif
+                                        </td>
+
+                                        <td class="px-4 py-3.5 whitespace-nowrap" title="{{ $growthAssessments[$item->id]['reason'] ?? '' }}">
+                                            @if (($growthAssessments[$item->id]['status'] ?? null) === 'valid')
+                                                <span class="font-semibold text-gray-800">
+                                                    {{ number_format($growthAssessments[$item->id]['z_score'], 2, ',', '.') }}
+                                                </span>
+                                                <span class="block text-[10px] text-gray-500">
+                                                    {{ $growthAssessments[$item->id]['label'] }}
+                                                </span>
+                                            @else
+                                                <span class="text-xs text-gray-500">
+                                                    {{ $growthAssessments[$item->id]['label'] ?? 'Belum dapat dihitung' }}
                                                 </span>
                                             @endif
                                         </td>
@@ -152,10 +185,10 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="8" class="py-2 text-center text-gray-500">
+                                    <td colspan="10" class="py-2 text-center text-gray-500">
                                         <div class="flex flex-col items-center justify-center gap-2 py-4">
                                             <x-heroicon-o-folder-open class="text-gray-300 size-8" />
-                                            <p class="text-xs font-medium">Log Timbangan & Diagnosa Stunting tidak
+                                            <p class="text-xs font-medium">Log pengukuran pertumbuhan tidak
                                                 ditemukan.</p>
                                         </div>
                                     </td>

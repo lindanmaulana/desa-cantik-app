@@ -102,7 +102,7 @@
                 </div>
             </div>
 
-            <!-- Grid Vitamin A & Hasil WHO -->
+            <!-- Grid Vitamin A & Status manual -->
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <!-- Vitamin A Status -->
                 <div>
@@ -125,10 +125,9 @@
                     </div>
                 </div>
 
-                <!-- Hasil WHO Status -->
+                <!-- Status stunting yang tersimpan secara manual -->
                 <div>
-                    <span class="block mb-1.5 text-xs font-semibold tracking-wider text-textSecondary uppercase">Hasil
-                        Status Stunting (WHO)</span>
+                    <span class="block mb-1.5 text-xs font-semibold tracking-wider text-textSecondary uppercase">Status Stunting (Input Manual)</span>
                     <div class="h-[46px] flex items-center">
                         <!-- Kondisi Normal -->
                         <template x-if="childGrowthLog.detail.data.stunting_status === 'normal'">
@@ -149,6 +148,12 @@
                             <span
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold border border-rose-100">
                                 <span class="w-2 h-2 rounded-full bg-rose-500"></span> Sangat Pendek / Stunting
+                            </span>
+                        </template>
+                        <template x-if="!childGrowthLog.detail.data.stunting_status">
+                            <span
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 text-slate-600 text-xs font-bold border border-slate-200">
+                                Belum diisi
                             </span>
                         </template>
                     </div>

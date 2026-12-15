@@ -88,6 +88,10 @@
 
             <div x-show="openStatistik && (openSidebar || window.innerWidth < 768)" x-collapse x-cloak
                 x-init="$el.classList.remove('hidden')" class="hidden pl-2 ml-4 space-y-1 border-l border-textTertiary/30">
+                <a href="{{ route('dashboard.statistics.algorithms') }}"
+                    class="flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-300 {{ request()->routeIs('dashboard.statistics.algorithms') ? 'bg-primary text-secondary font-semibold' : 'text-textSecondary hover:bg-tertiary hover:text-textPrimary' }} justify-start pl-4 rounded-lg">
+                    <x-bx-line-chart class="size-5 shrink-0" /> <span class="truncate">Ringkasan Data Wilayah</span>
+                </a>
                 <a href="{{ route('dashboard.statistics.demograph') }}"
                     class="flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-300 {{ request()->routeIs('dashboard.statistics.demograph') ? 'bg-primary text-secondary font-semibold' : 'text-textSecondary hover:bg-tertiary hover:text-textPrimary' }} justify-start pl-4 rounded-lg">
                     <x-ionicon-people-sharp class="size-5 shrink-0" /> <span class="truncate">Demografi</span>

@@ -19,6 +19,7 @@ use App\Http\Controllers\Dashboard\PandawaAnalysisController;
 use App\Http\Controllers\Dashboard\PublicationController;
 use App\Http\Controllers\Dashboard\Statistics\DemographController;
 use App\Http\Controllers\Dashboard\Statistics\EconomicController;
+use App\Http\Controllers\Dashboard\Statistics\AlgorithmAnalysisController;
 use App\Http\Controllers\Dashboard\Statistics\HealthController;
 use App\Http\Controllers\Dashboard\Statistics\InfrastructureController;
 use App\Http\Controllers\Dashboard\Statistics\MsmeController;
@@ -46,6 +47,7 @@ Route::middleware(['auth'])->group(function () {
             });
 
             Route::prefix('statistics')->group(function () {
+                Route::get('/algorithms', [AlgorithmAnalysisController::class, 'index'])->name('dashboard.statistics.algorithms');
                 Route::get('/demograph', [DemographController::class, 'index'])->name('dashboard.statistics.demograph');
                 Route::get('/social', [SocialController::class, 'index'])->name('dashboard.statistics.social');
                 Route::get('/health', [HealthController::class, 'index'])->name('dashboard.statistics.health');
