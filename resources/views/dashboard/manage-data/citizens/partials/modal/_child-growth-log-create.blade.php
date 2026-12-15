@@ -105,7 +105,7 @@
             <div>
                 <label for="stunting_status"
                     class="block mb-1 text-xs font-semibold tracking-wider text-textSecondary uppercase">
-                    Hasil Status Stunting (WHO) <span class="text-red-500">*</span>
+                    Status Stunting (Input Manual) <span class="text-red-500">*</span>
                 </label>
                 <select id="stunting_status" name="stunting_status" required
                     x-model="childGrowthLog.data.stunting_status"

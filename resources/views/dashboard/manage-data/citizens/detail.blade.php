@@ -190,7 +190,7 @@
                     </x-citizen-profile-card>
                 </div>
 
-                <x-citizen-profile-card type="childGrowthLogs" title="Log Timbangan & Diagnosa Stunting" class="w-full"
+                <x-citizen-profile-card type="childGrowthLogs" title="Log Pengukuran & Status Pertumbuhan" class="w-full"
                     icon="heroicon-o-chart-bar" color="text-emerald-500" :isValue="$citizen->childGrowthLogs">
                     @include('dashboard.manage-data.citizens.partials.profiles._childGrowthLogs-profile')
                 </x-citizen-profile-card>

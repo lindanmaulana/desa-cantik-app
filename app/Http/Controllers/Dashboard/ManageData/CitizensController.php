@@ -12,10 +12,15 @@ use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\Citizens\UpdateCitizenRequest;
 use App\Services\ManageData\CitizenService;
 use App\Services\ManageData\FamilyService;
+use App\Services\Statistics\GrowthZScoreService;
 
 class CitizensController extends Controller
 {
-    public function __construct(protected CitizenService $citizenService, protected FamilyService $familyService) {}
+    public function __construct(
+        protected CitizenService $citizenService,
+        protected FamilyService $familyService,
+        protected GrowthZScoreService $growthZScoreService,
+    ) {}
 
     public function index(GetAllCitizenRequest $request)
     {
@@ -52,8 +57,16 @@ class CitizensController extends Controller
     public function show(Citizen $citizen)
     {
         $citizen = $this->citizenService->getDetail($citizen);
+        $growthAssessments = $citizen->childGrowthLogs
+            ->mapWithKeys(fn ($log) => [$log->id => $this->growthZScoreService->assess($citizen, $log)]);
+        $latestGrowthLog = $citizen->childGrowthLogs->sortByDesc('measured_at')->first();
+        $latestGrowthAssessment = $latestGrowthLog ? $growthAssessments[$latestGrowthLog->id] : null;
 
-        return view('dashboard.manage-data.citizens.detail', compact('citizen'));
+        return view('dashboard.manage-data.citizens.detail', compact(
+            'citizen',
+            'growthAssessments',
+            'latestGrowthAssessment',
+        ));
     }
 
     public function edit(Citizen $citizen)

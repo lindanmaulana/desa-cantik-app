@@ -1,0 +1,9 @@
+WHO Child Growth Standards: Length/height-for-age (birth to 5 years), 2006.
+
+The LMS values in who_lhfa_lms.csv were extracted from the official WHO workbooks:
+- Boys, birth to 2 years: https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/lhfa_boys_0-to-2-years_zscores.xlsx?sfvrsn=30e044c_9
+- Boys, 2 to 5 years: https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/lhfa_boys_2-to-5-years_zscores.xlsx?sfvrsn=17e5ad91_9
+- Girls, birth to 2 years: https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/lhfa_girls_0-to-2-years_zscores.xlsx?sfvrsn=e9e66a95_11
+- Girls, 2 to 5 years: https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/lhfa_girls_2-to-5-years_zscores.xlsx?sfvrsn=2ec187b9_11
+
+Only the published LMS columns are included (sex code 1 = boys, 2 = girls; age 0-60 months). The application estimates LMS parameters between monthly rows by linear interpolation using the child's age in days. This is not the WHO Anthro implementation and must not be treated as a clinical diagnosis or as numerically identical to WHO Anthro.
