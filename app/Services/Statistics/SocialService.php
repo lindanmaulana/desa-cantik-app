@@ -20,7 +20,10 @@ class SocialService
             SUM(CASE WHEN citizens.blood_type IS NOT NULL AND citizens.blood_type NOT IN ('-', 'unknown') THEN 1 ELSE 0 END) as total_blood_registered,
 
             -- 3. Menghitung total variasi agama unik di desa
-            COUNT(DISTINCT citizens.religion) as total_religions,
+            COUNT(DISTINCT CASE
+                WHEN citizens.religion IN ('islam', 'protestant', 'catholic', 'hindu', 'budha', 'confucian')
+                THEN citizens.religion
+            END) as total_religions,
 
             -- 4. Menghitung total KK yang memiliki jamban sendiri atau jamban bersama (Sub-query yang sinkron ke housing_profiles)
             (SELECT COUNT(*)
@@ -47,14 +50,13 @@ class SocialService
             SUM(CASE WHEN religion = 'protestant' THEN 1 ELSE 0 END) as protestant,
             SUM(CASE WHEN religion = 'catholic' THEN 1 ELSE 0 END) as catholic,
             SUM(CASE WHEN religion = 'hindu' THEN 1 ELSE 0 END) as hindu,
-            SUM(CASE WHEN religion = 'buddha' THEN 1 ELSE 0 END) as buddha,
-            SUM(CASE WHEN religion = 'confucian' THEN 1 ELSE 0 END) as confucian,
-            SUM(CASE WHEN religion = 'others' OR religion IS NULL THEN 1 ELSE 0 END) as others
+            SUM(CASE WHEN religion = 'budha' THEN 1 ELSE 0 END) as buddha,
+            SUM(CASE WHEN religion = 'confucian' THEN 1 ELSE 0 END) as confucian
         ")
             ->groupBy('territories.rw', 'territories.rt')
             ->orderBy('territories.rw')->orderBy('territories.rt')->get();
 
-        $labels = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'];
+        $labels = SocialType::RELIGION->labels();
 
         return [
             'labels' => $labels,
@@ -65,7 +67,6 @@ class SocialService
                 (int) $rawQuery->sum('hindu'),
                 (int) $rawQuery->sum('buddha'),
                 (int) $rawQuery->sum('confucian'),
-                (int) $rawQuery->sum('others'),
             ],
             'by_territory' => $rawQuery->map(fn($row) => [
                 'label' => ($row->rw === 'Tanpa RW') ? 'Tanpa Wilayah KK' : "RW {$row->rw} / RT {$row->rt}",
@@ -77,7 +78,6 @@ class SocialService
                     (int) ($row->hindu ?? 0),
                     (int) ($row->buddha ?? 0),
                     (int) ($row->confucian ?? 0),
-                    (int) ($row->others ?? 0),
                 ]
             ])->all()
         ];

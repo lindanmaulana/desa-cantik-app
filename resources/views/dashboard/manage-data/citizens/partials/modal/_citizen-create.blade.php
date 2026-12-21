@@ -35,6 +35,7 @@
                         <input type="text" id="id_number" name="id_number" required maxlength="16" minlength="16"
                             placeholder="16 digit NIK"
                             class="w-full px-3 py-2 text-sm transition-all border rounded-lg border-textTertiary/40 bg-tertiary text-textPrimary placeholder:text-textSecondary/50 focus:outline-none focus:bg-secondary focus:border-primary focus:ring-1 focus:ring-primary">
+                        <p class="mt-1 text-xs text-textSecondary">Untuk anak di bawah 17 tahun dan belum kawin, masukkan NIK yang tercantum pada KIA.</p>
                     </div>
 
                     <div>
@@ -116,7 +117,9 @@
                             class="w-full px-3 py-2 text-sm transition-all border rounded-lg border-textTertiary/40 bg-tertiary text-textPrimary focus:outline-none focus:bg-secondary focus:border-primary focus:ring-1 focus:ring-primary">
                             <option value="" class="bg-secondary">-- Pilih Agama --</option>
                             @foreach ($religion::cases() as $val)
+                                @if ($val !== \App\Enums\Religion::OTHER)
                                 <option value="{{ $val->value }}" class="bg-secondary">{{ $val->label() }}</option>
+                                @endif
                             @endforeach
                         </select>
                     </div>

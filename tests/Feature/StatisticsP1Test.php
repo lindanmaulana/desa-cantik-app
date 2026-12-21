@@ -49,7 +49,7 @@ function createStatisticsTestFamily(string $territoryId): string
     return $id;
 }
 
-function createStatisticsTestCitizen(?string $familyId = null, string $gender = 'male'): string
+function createStatisticsTestCitizen(?string $familyId = null, string $gender = 'male', string $religion = 'islam'): string
 {
     $id = (string) Str::uuid();
     $now = now();
@@ -63,7 +63,7 @@ function createStatisticsTestCitizen(?string $familyId = null, string $gender = 
         'gender' => $gender,
         'birth_place' => 'Kota Uji',
         'birth_date' => '1990-01-01',
-        'religion' => 'islam',
+        'religion' => $religion,
         'marital_status' => 'single',
         'created_at' => $now,
         'updated_at' => $now,
@@ -129,6 +129,25 @@ it('keeps education and school participation counts aligned with their labels', 
         ->and($participation['labels'])->toBe(SocialType::SCHOOL_PARTICIPATION->labels())
         ->and(count($participation['labels']))->toBe(count($participation['datasets']))
         ->and($participation['datasets'])->toBe([1, 1, 1, 1]);
+});
+
+it('omits the legacy other religion category while counting supported religion values correctly', function () {
+    $territory = createStatisticsTestTerritory('01', '01');
+    $family = createStatisticsTestFamily($territory);
+
+    foreach (['islam', 'protestant', 'catholic', 'hindu', 'budha', 'confucian', 'other'] as $religion) {
+        createStatisticsTestCitizen($family, 'male', $religion);
+    }
+
+    $service = new SocialService;
+    $religionData = $service->getReligion();
+    $stats = $service->getSocialStats();
+
+    expect($religionData['labels'])->toBe(SocialType::RELIGION->labels())
+        ->and($religionData['labels'])->not->toContain('Lainnya')
+        ->and($religionData['datasets'])->toBe([1, 1, 1, 1, 1, 1])
+        ->and($religionData['by_territory'][0]['datasets'])->toBe([1, 1, 1, 1, 1, 1])
+        ->and((int) $stats->total_religions)->toBe(6);
 });
 
 it('applies RT filters to economic statistics and their exports', function () {

@@ -97,6 +97,8 @@ class TerritoryKMeansService
             $assignments[$territory['id']] = $best['assignments'][$index] + 1;
         }
 
+        $clusterLabels = $this->describeClusters($best['centroids'], $completeFeatures);
+
         return [
             'available' => true,
             'message' => null,
@@ -105,6 +107,7 @@ class TerritoryKMeansService
             'silhouette' => round($best['silhouette'], 3),
             'iterations' => $best['iterations'],
             'assignments' => $assignments,
+            'cluster_labels' => $clusterLabels,
             'feature_keys' => array_keys($completeFeatures),
             'feature_labels' => $completeFeatures,
             'excluded_features' => $excludedFeatures,
@@ -185,8 +188,48 @@ class TerritoryKMeansService
         return [
             'k' => $k,
             'assignments' => $assignments,
+            'centroids' => $centroids,
             'iterations' => min($iterations, 100),
         ];
+    }
+
+    private function describeClusters(array $centroids, array $features): array
+    {
+        $descriptions = [
+            'dependency_ratio' => 'anak dan lansia dibanding warga usia kerja',
+            'lower_education_share' => 'pendidikan SMP ke bawah',
+            'welfare_recipient_share' => 'penerima bantuan sosial',
+            'unfit_housing_share' => 'kondisi rumah tidak layak',
+            'msmes_per_1000_residents' => 'UMKM per 1.000 penduduk',
+            'who_stunting_share' => 'anak dengan tinggi di bawah acuan umur',
+        ];
+        $labels = [];
+
+        foreach ($centroids as $clusterIndex => $centroid) {
+            $deviations = [];
+
+            foreach (array_keys($features) as $dimension => $key) {
+                $deviations[$key] = $centroid[$dimension];
+            }
+
+            uasort($deviations, fn ($first, $second) => abs($second) <=> abs($first));
+            $highlights = [];
+
+            foreach ($deviations as $key => $deviation) {
+                if (abs($deviation) < 0.25 || count($highlights) === 2) {
+                    break;
+                }
+
+                $direction = $deviation > 0 ? 'lebih tinggi' : 'lebih rendah';
+                $highlights[] = ($descriptions[$key] ?? $features[$key]) . " {$direction} dari rata-rata";
+            }
+
+            $labels[$clusterIndex + 1] = $highlights === []
+                ? 'Pola mendekati rata-rata'
+                : implode(' dan ', $highlights);
+        }
+
+        return $labels;
     }
 
     private function silhouette(array $points, array $assignments, int $clusterCount): float
@@ -264,6 +307,7 @@ class TerritoryKMeansService
             'silhouette' => null,
             'iterations' => null,
             'assignments' => [],
+            'cluster_labels' => [],
             'feature_keys' => array_keys($completeFeatures),
             'feature_labels' => $completeFeatures,
             'excluded_features' => $excludedFeatures,

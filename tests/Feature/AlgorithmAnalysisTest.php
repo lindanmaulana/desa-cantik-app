@@ -18,10 +18,18 @@ it('renders the algorithm dashboard for an authorized operator with empty data',
         ->get(route('dashboard.statistics.algorithms'))
         ->assertOk()
         ->assertSee('Ringkasan Data Wilayah')
-        ->assertSee('Gambaran wilayah dan perkiraan pertumbuhan anak')
-        ->assertSee('Pengelompokan Wilayah')
-        ->assertDontSee('silhouette')
-        ->assertDontSee('farthest-first')
+        ->assertSee('Gambaran data wilayah dan catatan pertumbuhan anak.')
+        ->assertSee('Pola Data Antarwilayah')
+        ->assertSee('Analisis Ringkasan Wilayah')
+        ->assertSee('Lihat tabel')
+        ->assertSee('Perkiraan tinggi anak dari catatan terbaru.')
+        ->assertSee('Ringkasan hasil menurut RT/RW')
+        ->assertSee('Belum ada catatan pengukuran yang dapat dihitung')
+        ->assertSee('Lihat Detail')
+        ->assertDontSee('Cara membaca:')
+        ->assertDontSee('-2 SD')
+        ->assertDontSee('Perpres 72/2021')
+        ->assertDontSee('Permenkes 2/2020')
         ->assertSee('Belum ada data wilayah.');
 });
 
@@ -97,7 +105,7 @@ it('builds complete cross-pillar indicators without replacing manual growth stat
             'citizen_id' => $childId,
             'measured_at' => now()->toDateString(),
             'weight' => 10,
-            'height' => 75.7,
+            'height' => $index === 1 ? 65 : 75.7,
             'measurement_method' => 'recumber',
             'stunting_status' => 'severely_stunted',
             'created_at' => $now,
@@ -110,7 +118,30 @@ it('builds complete cross-pillar indicators without replacing manual growth stat
     expect($analysis['clustering']['available'])->toBeTrue()
         ->and($analysis['clustering']['territory_count'])->toBe(3)
         ->and($analysis['feature_coverage']['who_stunting_share']['available_territories'])->toBe(3)
+        ->and($analysis['cluster_profiles'])->not->toBeEmpty()
+        ->and($analysis['territories'][0]['cluster_label'])->not->toBeNull()
+        ->and($analysis['territories'][0]['cluster_label'])->not->toContain('Kelompok')
         ->and(array_sum(array_column($analysis['health_rows'], 'assessed')))->toBe(3)
-        ->and(array_sum(array_column($analysis['health_rows'], 'not_stunted')))->toBe(3)
+        ->and(array_sum(array_column($analysis['health_rows'], 'severely_stunted')))->toBe(1)
+        ->and(array_sum(array_column($analysis['health_rows'], 'not_stunted')))->toBe(2)
         ->and(DB::table('child_growth_logs')->where('stunting_status', 'severely_stunted')->count())->toBe(3);
+
+    $user = User::query()->create([
+        'fullname' => 'Operator Ringkasan',
+        'username' => 'operator-growth-summary-test',
+        'password' => 'test-password',
+        'role' => UserRole::OPERATOR,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard.statistics.algorithms'))
+        ->assertOk()
+        ->assertSee('RW 001 / RT 001')
+        ->assertSee('Di bawah acuan: <strong>1</strong>', false)
+        ->assertSee('RW 002 / RT 001')
+        ->assertSee('Dalam rentang acuan: <strong>1</strong>', false)
+        ->assertSee('Lihat Detail')
+        ->assertDontSee('Cara membaca:')
+        ->assertDontSee('-2 SD')
+        ->assertSee('hasil ini bukan diagnosis');
 });

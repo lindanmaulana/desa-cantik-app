@@ -39,8 +39,7 @@ enum SocialType: string
                 'Katolik',
                 'Hindu',
                 'Buddha',
-                'Khonghucu',
-                'Lainnya'
+                'Khonghucu'
             ],
             self::SCHOOL_PARTICIPATION => [
                 'Belum / Tidak Sekolah',
