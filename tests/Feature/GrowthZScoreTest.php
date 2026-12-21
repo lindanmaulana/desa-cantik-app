@@ -102,3 +102,18 @@ it('flags measurements outside the WHO plausibility range', function () {
         ->and($result['assessable'])->toBeFalse()
         ->and($result['z_score'])->toBeGreaterThan(6);
 });
+
+it('distinguishes measurements above three standard deviations from the normal range', function () {
+    $birthDate = CarbonImmutable::today()->toDateString();
+    $citizen = new Citizen(['birth_date' => $birthDate, 'gender' => 'male']);
+
+    $result = app(GrowthZScoreService::class)->assess(
+        $citizen,
+        createGrowthAssessment($birthDate, 56.0),
+    );
+
+    expect($result['status'])->toBe('valid')
+        ->and($result['z_score'])->toBeGreaterThan(3)
+        ->and($result['classification'])->toBe('tall')
+        ->and($result['label'])->toContain('Tinggi di atas acuan umur');
+});

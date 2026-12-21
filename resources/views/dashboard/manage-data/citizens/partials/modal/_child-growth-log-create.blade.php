@@ -65,6 +65,9 @@
                     </div>
                 </div>
             </div>
+            <p class="text-xs leading-relaxed text-textSecondary">
+                Perkiraan tinggi menurut umur memakai tinggi/panjang badan. Berat badan tetap dicatat terpisah.
+            </p>
 
             <!-- Metode Pengukuran -->
             <div>

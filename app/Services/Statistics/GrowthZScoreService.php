@@ -107,7 +107,8 @@ class GrowthZScoreService
         [$classification, $label] = match (true) {
             $zScore < -3 => ['severely_stunted', 'Sangat pendek (HAZ < -3)'],
             $zScore < -2 => ['stunted', 'Pendek (HAZ < -2)'],
-            default => ['not_stunted', 'Tidak pendek (HAZ >= -2)'],
+            $zScore > 3 => ['tall', 'Tinggi di atas acuan umur (HAZ > +3)'],
+            default => ['not_stunted', 'Dalam rentang acuan umur (-2 sampai +3)'],
         };
 
         return [

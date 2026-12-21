@@ -115,8 +115,23 @@ class TerritoryFeatureService
         if ($clustering['available']) {
             foreach ($territoryRows as &$row) {
                 $row['cluster'] = $clustering['assignments'][$row['id']] ?? null;
+                $row['cluster_label'] = $clustering['cluster_labels'][$row['cluster']] ?? null;
             }
             unset($row);
+        }
+
+        $clusterProfiles = [];
+
+        foreach ($clustering['cluster_labels'] as $cluster => $label) {
+            $members = collect($territoryRows)
+                ->filter(fn ($row) => $row['cluster'] === $cluster)
+                ->pluck('label')
+                ->all();
+
+            $clusterProfiles[] = [
+                'label' => $label,
+                'territories' => $members,
+            ];
         }
 
         $healthRows = [];
@@ -129,6 +144,7 @@ class TerritoryFeatureService
                 'severely_stunted' => 0,
                 'stunted' => 0,
                 'not_stunted' => 0,
+                'tall' => 0,
             ];
 
             $healthRows[] = [
@@ -143,6 +159,7 @@ class TerritoryFeatureService
             'feature_labels' => $this->featureLabels,
             'feature_coverage' => $coverage,
             'clustering' => $clustering,
+            'cluster_profiles' => $clusterProfiles,
             'infrastructure_note' => 'Data fasilitas belum bisa dibandingkan per wilayah karena belum terhubung dengan data RT/RW.',
         ];
     }

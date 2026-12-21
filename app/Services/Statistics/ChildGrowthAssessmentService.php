@@ -42,6 +42,7 @@ class ChildGrowthAssessmentService
                 'severely_stunted' => 0,
                 'stunted' => 0,
                 'not_stunted' => 0,
+                'tall' => 0,
             ];
 
             $assessment = $this->growthZScoreService->assess($log->citizen, $log);

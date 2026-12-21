@@ -17,6 +17,8 @@ it('clusters standardized territory indicators reproducibly and selects a silhou
         ->and($first['cluster_count'])->toBe(2)
         ->and($first['silhouette'])->toBeGreaterThan(0.9)
         ->and($first['assignments'])->toBe($second['assignments'])
+        ->and($first['cluster_labels'])->toHaveCount(2)
+        ->and(array_values($first['cluster_labels']))->not->toContain('Kelompok 1')
         ->and(count(array_unique($first['assignments'])))->toBe(2);
 });
 

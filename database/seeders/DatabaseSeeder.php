@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         // Seeder data simulasi/testing (hanya aktif pada lingkungan local)
         if (app()->environment('local')) {
             $this->call([
-                RealVillageDataSeeder::class,
+                PondokpanjangSimulationSeeder::class,
             ]);
         }
     }
